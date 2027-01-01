@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b22">
+<title>My Placement Tracker</title>
+<style>
+:root{--bg:#080b09;--card:#111714;--line:#29352e;--text:#f4f7f4;--muted:#aab7ae;--green:#72e3a7;--green-dark:#173c2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:720px;margin:auto;padding:18px 15px 40px}
+.hero{background:linear-gradient(145deg,#153a2b,#0d2119);border:1px solid #315642;border-radius:24px;padding:22px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:54px;height:54px;border-radius:17px;background:#23513b;display:grid;place-items:center;font-size:28px}
+h1{font-size:25px;line-height:1.15;margin:0 0 5px}.sub{color:#c2d8cb;font-size:14px}
+.stats{display:flex;justify-content:space-between;align-items:end;margin:22px 0 10px}.percent{font-size:38px;font-weight:800;color:var(--green)}.count{font-size:27px;font-weight:750;text-align:right}.muted{color:var(--muted);font-size:13px}
+.track{height:9px;background:#345044;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--green);width:0%;transition:width .2s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:13px;letter-spacing:.09em;color:var(--green);margin:23px 0 9px}
+.quote{font-size:19px;font-weight:650;line-height:1.45;margin:9px 0 7px}.quote-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,select,input{font:inherit;color:var(--text)}button,select,input[type=text]{background:#171f1a;border:1px solid #435047;border-radius:13px;padding:11px 13px}
+button{cursor:pointer}button:active{transform:scale(.98)}.dayrow{display:flex;gap:8px;align-items:center}.dayrow select{flex:1;min-width:0}.dayrow button{width:46px;font-size:20px}
+.task{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:#0e1310;border-radius:15px;padding:14px;margin:9px 0}
+.task input{accent-color:var(--green);width:21px;height:21px;margin:2px 0 0;flex-shrink:0}.task label{display:block;flex:1;cursor:pointer}.task-title{font-size:15px;font-weight:700;display:block;margin-bottom:5px}.desc{color:var(--muted);font-size:13px;line-height:1.45}.task.done{border-color:#32694c;background:#10231a}.task.done .task-title{text-decoration:line-through;color:#a6c8b3}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0;width:100%}.primary{background:var(--green);color:#092016;border:0;font-weight:750}.wide{width:100%;margin-top:10px}.small{font-size:12px;color:var(--muted);line-height:1.5}.priority{display:flex;gap:12px;margin:13px 0}.priority .emoji{font-size:21px}.priority strong{display:block;font-size:14px}.priority span:last-child{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:3px}
+footer{color:#849188;font-size:12px;line-height:1.5;text-align:center;padding:10px 8px 25px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="hero">
+    <div class="brand"><div class="logo">◎</div><div><h1>My Placement Tracker</h1><div class="sub">DSA-first preparation · Consistency over perfection</div></div></div>
+    <div class="stats"><div><div class="percent" id="percent">0%</div><div class="muted">Daily completion</div></div><div><div class="count" id="count">0/11</div><div class="muted">Tasks completed</div></div></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <p class="sub" id="status">Start with one task. You don't need to feel motivated to begin.</p>
+  </section>
+
+  <section class="card">
+    <h2>🌱 Your daily motivation</h2>
+    <div class="quote-row"><span class="muted" id="todayDate"></span><button id="newQuote" title="Show another quote for today">↻ Quote</button></div>
+    <div class="quote" id="quote"></div>
+    <div class="small">The quote updates automatically with the calendar date. Tap “Quote” if you want another quote today.</div>
+  </section>
+
+  <section class="card">
+    <h2>📅 Choose your study day</h2>
+    <div class="dayrow"><button id="prev" aria-label="Previous day">‹</button><select id="daySelect" aria-label="Study day"></select><button id="next" aria-label="Next day">›</button></div>
+    <p class="small">Each study day has its own checklist. Your completed tasks are saved in this browser on this device.</p>
+  </section>
+
+  <section class="card">
+    <h2>☑️ Today's checklist</h2>
+    <div id="tasks"></div>
+  </section>
+
+  <section class="card">
+    <h2>➕ Add your own task</h2>
+    <div class="addrow"><input id="customInput" type="text" maxlength="120" placeholder="e.g. Revise arrays in Java"><button class="primary" id="addTask">Add</button></div>
+    <div id="customTasks"></div>
+    <button class="wide" id="reset">Reset this day's checklist</button>
+  </section>
+
+  <section class="card">
+    <h2>🎯 Your placement priorities</h2>
+    <div class="priority"><span class="emoji">🔥</span><div><strong>1. DSA in Java — MAIN PRIORITY</strong><span>Learn patterns, solve problems independently, dry-run code and maintain a mistake list.</span></div></div>
+    <div class="priority"><span class="emoji">☕</span><div><strong>2. Core Java</strong><span>Strengthen fundamentals, functions, arrays, strings, collections and OOP.</span></div></div>
+    <div class="priority"><span class="emoji">⚙️</span><div><strong>3. Spring Boot</strong><span>Build backend fundamentals gradually and practise with APIs and a database.</span></div></div>
+    <div class="priority"><span class="emoji">🧠</span><div><strong>4. Aptitude</strong><span>Practise quantitative aptitude and logical reasoning for screening rounds.</span></div></div>
+    <div class="priority"><span class="emoji">💬</span><div><strong>5. Communication</strong><span>Explain a coding solution aloud and practise interview answers in English.</span></div></div>
+    <div class="priority"><span class="emoji">🛠️</span><div><strong>6. Project</strong><span>Apply what you learn by building and improving a practical project.</span></div></div>
+  </section>
+  <footer>Progress is stored locally in this browser. If you clear browser data or switch devices, it may be lost. Add this page to your phone's home screen from your browser menu for app-like access.</footer>
+</main>
+<script>
+const quotes = [
+"Small progress every day creates big results.",
+"Discipline will take you where motivation cannot.",
+"Every problem you solve makes you a stronger developer.",
+"Your placement preparation starts with today's effort.",
+"Be consistent when nobody is watching.",
+"One more problem. One step closer.",
+"Don't compare your beginning with someone else's middle.",
+"Your future self will thank you for today's practice.",
+"Confidence comes from the work you put in.",
+"Learn it. Code it. Explain it.",
+"Mistakes are proof that you're learning.",
+"Your dream job is built one skill at a time.",
+"Stay patient. Keep solving.",
+"You are capable of learning difficult things.",
+"A bad day doesn't mean a bad future.",
+"Every bug you fix makes you better.",
+"Think clearly. Code patiently. Grow daily.",
+"Consistency beats occasional intensity.",
+"Make today's effort count.",
+"You don't need to know everything to begin.",
+"Learn from every wrong answer.",
+"Keep your promises to yourself.",
+"One focused session can change your day.",
+"Build skills that create opportunities.",
+"Finish today stronger than you started.",
+"Turn confusion into understanding.",
+"Small steps lead to big achievements.",
+"Your effort today is your advantage tomorrow.",
+"Keep going, even when progress feels slow.",
+"Show up today; future you is counting on it."
+];
+const baseTasks = [
+{group:"START YOUR DAY",id:"plan",title:"Choose today's top 3 priorities",desc:"Decide exactly what you want to finish."},
+{group:"DSA — MAIN PRIORITY",id:"dsa1",title:"Learn one DSA concept",desc:"Understand the logic and implement it in Java."},
+{group:"DSA — MAIN PRIORITY",id:"dsa2",title:"Solve 2 DSA problems",desc:"Try independently, then dry-run and debug each solution."},
+{group:"DSA — MAIN PRIORITY",id:"dsa3",title:"Revise DSA and track mistakes",desc:"Revisit patterns, edge cases and problems you couldn't solve."},
+{group:"JAVA",id:"java",title:"Practise Core Java / OOP",desc:"Strengthen the Java basics needed for DSA and backend."},
+{group:"SPRING BOOT",id:"spring",title:"Learn Spring Boot",desc:"Build backend knowledge gradually; practise what you learn."},
+{group:"APTITUDE",id:"aptitude",title:"Practise aptitude questions",desc:"Work on quantitative aptitude and logical reasoning."},
+{group:"COMMUNICATION",id:"communication",title:"Practise spoken English",desc:"Explain a coding problem aloud or practise an interview answer."},
+{group:"PROJECT",id:"project",title:"Build or improve a project",desc:"Write code, test an endpoint, or document your progress."},
+{group:"END YOUR DAY",id:"review",title:"Revise without looking at notes",desc:"Recall concepts and revisit mistakes."},
+{group:"END YOUR DAY",id:"tomorrow",title:"Review today and plan tomorrow",desc:"Record what you completed and choose your next tasks."}
+];
+const $ = id => document.getElementById(id);
+let currentDay = Number(localStorage.getItem("placement-current-day") || 1);
+let customByDay = JSON.parse(localStorage.getItem("placement-custom-tasks") || "{}");
+let checksByDay = JSON.parse(localStorage.getItem("placement-checks") || "{}");
+let quoteOffset = 0;
+function save(){localStorage.setItem("placement-current-day",String(currentDay));localStorage.setItem("placement-custom-tasks",JSON.stringify(customByDay));localStorage.setItem("placement-checks",JSON.stringify(checksByDay));}
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function updateQuote(){const d=new Date();const start=new Date(d.getFullYear(),0,0);const day=Math.floor((d-start)/86400000);const idx=(day-1+quoteOffset+quotes.length)%quotes.length;$("quote").textContent=quotes[idx];$("todayDate").textContent=d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric",year:"numeric"});localStorage.setItem("placement-quote-date",todayKey());}
+function initDays(){for(let i=1;i<=30;i++){const o=document.createElement("option");o.value=i;o.textContent=`Day ${i}`;$("daySelect").appendChild(o)}$("daySelect").value=currentDay;}
+function allCustom(){return customByDay[currentDay] || []}
+function currentChecks(){return checksByDay[currentDay] || {}}
+function renderTasks(){
+  const root=$("tasks");root.innerHTML="";let lastGroup="";
+  const tasks=[...baseTasks,...allCustom().map(t=>({...t,group:"MY TASKS"}))];
+  tasks.forEach((t,index)=>{
+    if(t.group!==lastGroup){const h=document.createElement("h3");h.textContent=t.group;root.appendChild(h);lastGroup=t.group;}
+    const key=t.customId || t.id;const row=document.createElement("div");row.className="task"+(currentChecks()[key]?" done":"");
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!currentChecks()[key];cb.id="task-"+key;
+    cb.addEventListener("change",()=>{const state=currentChecks();state[key]=cb.checked;checksByDay[currentDay]=state;save();renderTasks();});
+    const label=document.createElement("label");label.htmlFor=cb.id;
+    const title=document.createElement("span");title.className="task-title";title.textContent=t.title;
+    const desc=document.createElement("span");desc.className="desc";desc.textContent=t.desc || "Your custom task.";
+    label.append(title,desc);row.append(cb,label);
+    if(t.customId){const del=document.createElement("button");del.textContent="×";del.title="Delete task";del.addEventListener("click",()=>{customByDay[currentDay]=allCustom().filter(x=>x.customId!==t.customId);delete currentChecks()[key];save();renderTasks();});row.appendChild(del);}
+    root.appendChild(row);
+  });
+  const done=tasks.filter(t=>currentChecks()[t.customId||t.id]).length;const total=tasks.length;const pct=Math.round(done/total*100);
+  $("percent").textContent=pct+"%";$("count").textContent=`${done}/${total}`;$("bar").style.width=pct+"%";
+  $("status").textContent=pct===100?"Amazing! You showed up for every task today.":pct>=60?"Great progress. Finish what you can, one task at a time.":done?"Good start! Keep your focus on DSA.":"Start with one task. You don't need to feel motivated to begin.";
+  $("customTasks").innerHTML="";
+}
+function changeDay(n){currentDay=Math.max(1,Math.min(30,n));$("daySelect").value=currentDay;save();renderTasks();}
+$("prev").addEventListener("click",()=>changeDay(currentDay-1));
+$("next").addEventListener("click",()=>changeDay(currentDay+1));
+$("daySelect").addEventListener("change",e=>changeDay(Number(e.target.value)));
+$("addTask").addEventListener("click",()=>{const text=$("customInput").value.trim();if(!text)return;const items=allCustom();items.push({customId:"custom-"+Date.now()+"-"+Math.random().toString(16).slice(2),title:text,desc:"Your custom task."});customByDay[currentDay]=items;$("customInput").value="";save();renderTasks();});
+$("customInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addTask").click()});
+$("reset").addEventListener("click",()=>{if(confirm(`Reset all checkboxes for Day ${currentDay}? Your task list will remain.`)){checksByDay[currentDay]={};save();renderTasks();}});
+$("newQuote").addEventListener("click",()=>{quoteOffset++;updateQuote()});
+initDays();updateQuote();renderTasks();
+// If the page is left open across midnight, refresh the quote when the date changes.
+setInterval(()=>{if(localStorage.getItem("placement-quote-date")!==todayKey()){quoteOffset=0;updateQuote();}},60000);
+</script>
+</body>
+</html>
